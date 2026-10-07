@@ -1,0 +1,10 @@
+Django>=5.2,<5.3
+djangorestframework>=3.16,<3.19
+django-cors-headers>=4.6
+django-filter>=25.1
+django-modeltranslation>=0.19.14
+django-environ>=0.12
+drf-spectacular>=0.28
+Pillow>=11.0
+django-storages[s3]>=1.14
+whitenoise>=6.8
