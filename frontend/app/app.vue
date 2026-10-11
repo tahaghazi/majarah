@@ -2,6 +2,7 @@
 const { t } = useI18n()
 const i18nHead = useLocaleHead({ seo: true })
 const config = useRuntimeConfig()
+const isStatic = useStaticData()
 
 // Site-wide data, fetched once per locale and shared by every page.
 await useSiteData()
@@ -71,4 +72,5 @@ useSchemaOrg([
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <NetlifyFormBlueprint v-if="isStatic" />
 </template>

@@ -9,6 +9,8 @@ import HomeProcess from '~/components/home/HomeProcess.vue'
 
 const { apiFetchMock } = vi.hoisted(() => ({ apiFetchMock: vi.fn() }))
 mockNuxtImport('apiFetch', () => apiFetchMock)
+// These tests cover the API path; static (Netlify) mode is covered in contact-form.test.ts.
+mockNuxtImport('useStaticData', () => () => false)
 
 describe('QuickQuote', () => {
   beforeEach(() => {

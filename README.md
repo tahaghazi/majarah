@@ -97,6 +97,27 @@ python manage.py migrate
 
 ---
 
+## Frontend-only demo on Netlify (no backend)
+
+By default, the frontend runs **without Django**:
+
+- **Content:** it reads a saved snapshot of the API, `frontend/data/` (one JSON file per response and language), plus the
+  images it references in `frontend/public/media/`. Each snapshot file is bundled as its own small chunk.
+- **Pages:** `npm run generate` pre-renders every page (86 routes in both languages) as static HTML.
+- **Forms:** the contact and quote forms post to **Netlify Forms**, which lists submissions under *Forms* in the Netlify
+  dashboard. The hidden `NetlifyFormBlueprint` declares the fields to Netlify.
+
+**Deploy:** in Netlify, go to *Add new site → Import an existing project → GitHub* and choose this repository. `netlify.toml`
+sets the build: base `frontend`, command `npm run generate`, publish `dist`, Node 22. Then go to
+*Site configuration → Forms* and enable **form detection**, and redeploy once so Netlify registers the form. Every push to
+`main` redeploys.
+
+**Refresh the snapshot** after editing content in Django: with Django running, run
+`cd frontend && node --experimental-strip-types scripts/snapshot-api.ts`, then commit `frontend/data` and
+`frontend/public/media`.
+
+**Back to the live API:** set `NUXT_PUBLIC_DATA_SOURCE=api` (and `NUXT_PUBLIC_API_BASE`) and build with `npm run build`.
+
 ## Public demo on Hugging Face Spaces (free, no card)
 
 The root `Dockerfile` builds the whole demo as one container. Inside it, gunicorn runs Django on `127.0.0.1:8000` and the

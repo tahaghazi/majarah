@@ -3,7 +3,12 @@
  * Validation mirrors the Django serializer so users get instant feedback,
  * but the server remains the source of truth (its field errors are mapped
  * back onto the form). Success is only shown after a real 201 from the API.
+ *
+ * In static data mode there is no API: submissions go to Netlify Forms (the
+ * form is declared to Netlify by <NetlifyFormBlueprint>) and appear under
+ * Forms in the Netlify dashboard.
  */
+export const NETLIFY_FORM_NAME = 'enquiry'
 export type FormStatus = 'idle' | 'submitting' | 'success' | 'error'
 
 export interface ContactValues {
@@ -62,6 +67,7 @@ export function useContactForm(initial: Partial<ContactValues> = {}) {
   const status = ref<FormStatus>('idle')
   const formError = ref('')
   const token = ref('')
+  const isStatic = useStaticData()
 
   // Once a field has an error, re-check it as the user corrects it.
   watch(
@@ -76,6 +82,7 @@ export function useContactForm(initial: Partial<ContactValues> = {}) {
   )
 
   async function loadToken() {
+    if (isStatic) return
     try {
       const res = await apiFetch<{ token: string }>('/contact/token/')
       token.value = res.token
@@ -97,6 +104,7 @@ export function useContactForm(initial: Partial<ContactValues> = {}) {
       return false
     }
     status.value = 'submitting'
+    if (isStatic) return submitToNetlify()
     if (!token.value) await loadToken()
 
     const body = new FormData()
@@ -129,6 +137,24 @@ export function useContactForm(initial: Partial<ContactValues> = {}) {
       } else {
         formError.value = t('contact.form.errorServer')
       }
+      return false
+    }
+  }
+
+  async function submitToNetlify(): Promise<boolean> {
+    const body = new FormData()
+    body.append('form-name', NETLIFY_FORM_NAME)
+    for (const [k, v] of Object.entries(values)) if (v) body.append(k, String(v).trim())
+    body.append('source_page', route.fullPath.slice(0, 250))
+    if (file.value) body.append('attachment', file.value)
+    try {
+      const res = await fetch('/', { method: 'POST', body })
+      if (!res.ok) throw new Error(String(res.status))
+      status.value = 'success'
+      return true
+    } catch (err) {
+      status.value = 'error'
+      formError.value = err instanceof TypeError ? t('contact.form.errorNetwork') : t('contact.form.errorServer')
       return false
     }
   }

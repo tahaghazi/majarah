@@ -1,0 +1,22 @@
+# Netlify: static build of the Nuxt site with the content snapshot (no backend).
+[build]
+  base = "frontend"
+  command = "npm run generate"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NUXT_PUBLIC_DATA_SOURCE = "static"
+  # Demo: keep it out of search engines until real content replaces the demo content.
+  NUXT_PUBLIC_INDEXABLE = "false"
+
+# Long-lived caching for hashed build assets and media.
+[[headers]]
+  for = "/_nuxt/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"

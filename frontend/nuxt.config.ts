@@ -1,7 +1,9 @@
 import tailwindcss from '@tailwindcss/vite'
 
-const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000'
-const apiBase = process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000/api/v1'
+// Netlify sets URL at build time to the site's primary address.
+const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || process.env.URL || 'http://localhost:3000'
+const dataSource = process.env.NUXT_PUBLIC_DATA_SOURCE || 'static'
+const apiBase = process.env.NUXT_PUBLIC_API_BASE || (dataSource === 'api' ? 'http://localhost:8000/api/v1' : '')
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-01',
@@ -32,6 +34,9 @@ export default defineNuxtConfig({
     // /admin and /static to Django so the whole demo runs on one origin. See server/middleware.
     apiProxyTarget: '',
     public: {
+      // 'static' (default): content comes from the snapshot in public/data, no backend needed.
+      // 'api': live Django API at apiBase.
+      dataSource,
       apiBase,
       siteUrl,
     },
@@ -93,11 +98,13 @@ export default defineNuxtConfig({
   nitro: {
     // Pre-compress static assets (gzip + brotli) at build time.
     compressPublicAssets: true,
+    // Static data mode: `nuxt generate` renders every page reachable from these.
+    prerender: dataSource === 'static' ? { routes: ['/', '/en'], crawlLinks: true } : undefined,
   },
 
   routeRules: {
     // Server-render on demand, cache at the edge, revalidate in the background.
-    '/**': { swr: process.env.NODE_ENV === 'production' ? 120 : false },
+    '/**': { swr: process.env.NODE_ENV === 'production' && dataSource !== 'static' ? 120 : false },
   },
 
   typescript: {

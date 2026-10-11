@@ -3,8 +3,9 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import ContactForm from '~/components/contact/ContactForm.vue'
 
-const { apiFetchMock } = vi.hoisted(() => ({ apiFetchMock: vi.fn() }))
+const { apiFetchMock, mode } = vi.hoisted(() => ({ apiFetchMock: vi.fn(), mode: { static: false } }))
 mockNuxtImport('apiFetch', () => apiFetchMock)
+mockNuxtImport('useStaticData', () => () => mode.static)
 
 async function fillValid(w: Awaited<ReturnType<typeof mountSuspended>>) {
   await w.find('#f-name').setValue('Sara Ahmed')
@@ -14,6 +15,8 @@ async function fillValid(w: Awaited<ReturnType<typeof mountSuspended>>) {
 
 describe('ContactForm', () => {
   beforeEach(() => {
+    mode.static = false
+    vi.unstubAllGlobals()
     apiFetchMock.mockReset()
     apiFetchMock.mockImplementation(async (path: string) => (path === '/contact/token/' ? { token: 'signed' } : {}))
   })
@@ -91,5 +94,36 @@ describe('ContactForm', () => {
     await w.find('form').trigger('submit')
     await flushPromises()
     expect(w.find('[role="alert"]').text()).toMatch(/عدداً كبيراً|Too many requests/)
+  })
+
+  it('posts to Netlify Forms in static data mode, without calling the API', async () => {
+    mode.static = true
+    const fetchMock = vi.fn(async () => new Response('', { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const w = await mountSuspended(ContactForm)
+    await flushPromises()
+    await fillValid(w)
+    await w.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(apiFetchMock).not.toHaveBeenCalled()
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('/')
+    const body = init.body as FormData
+    expect(body.get('form-name')).toBe('enquiry')
+    expect(body.get('name')).toBe('Sara Ahmed')
+    expect(w.find('[role="status"] h2').exists()).toBe(true)
+  })
+
+  it('shows an error, not success, when the Netlify submission fails', async () => {
+    mode.static = true
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 404 })))
+    const w = await mountSuspended(ContactForm)
+    await flushPromises()
+    await fillValid(w)
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(w.find('[role="alert"]').exists()).toBe(true)
+    expect(w.find('form').exists()).toBe(true)
   })
 })
