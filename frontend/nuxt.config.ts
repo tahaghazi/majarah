@@ -2,10 +2,6 @@ import tailwindcss from '@tailwindcss/vite'
 
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000'
 const apiBase = process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000/api/v1'
-// Optional: serve Django's API and media through this Nuxt server (one public
-// origin), e.g. API_PROXY_TARGET=http://127.0.0.1:8000 with NUXT_PUBLIC_API_BASE=/api/v1.
-// Used by the GitHub Codespaces demo; leave unset in normal deployments.
-const apiProxy = process.env.API_PROXY_TARGET?.replace(/\/$/, '')
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-01',
@@ -32,6 +28,9 @@ export default defineNuxtConfig({
     // Server-only: lets SSR reach Django over an internal network address.
     // Falls back to the public base when unset. Never exposed to the browser.
     apiInternalBase: '',
+    // Server-only: when set (e.g. http://127.0.0.1:8000), this server forwards /api/v1, /media,
+    // /admin and /static to Django so the whole demo runs on one origin. See server/middleware.
+    apiProxyTarget: '',
     public: {
       apiBase,
       siteUrl,
@@ -99,12 +98,6 @@ export default defineNuxtConfig({
   routeRules: {
     // Server-render on demand, cache at the edge, revalidate in the background.
     '/**': { swr: process.env.NODE_ENV === 'production' ? 120 : false },
-    ...(apiProxy
-      ? {
-          '/api/v1/**': { proxy: `${apiProxy}/api/v1/**`, cache: false },
-          '/media/**': { proxy: `${apiProxy}/media/**`, cache: false },
-        }
-      : {}),
   },
 
   typescript: {

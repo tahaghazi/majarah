@@ -49,7 +49,7 @@ NUXT_PUBLIC_API_BASE=/api/v1
 NUXT_API_INTERNAL_BASE=http://127.0.0.1:8000/api/v1
 NUXT_PUBLIC_SITE_URL=${SITE}
 NUXT_PUBLIC_INDEXABLE=false
-API_PROXY_TARGET=http://127.0.0.1:8000
+NUXT_API_PROXY_TARGET=http://127.0.0.1:8000
 ENV
 npm ci --no-audit --no-fund
 set -a; . ./.env; set +a

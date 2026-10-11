@@ -97,6 +97,22 @@ python manage.py migrate
 
 ---
 
+## Free demo on Render
+
+`render.yaml` and the root `Dockerfile` deploy the whole demo as one free Render web service. Inside the container,
+gunicorn runs Django on `127.0.0.1:8000` and the Nuxt server listens on Render's port. Nuxt forwards `/api/v1`, `/media`,
+`/admin` and `/static` to Django (`frontend/server/middleware/django-proxy.ts`).
+
+1. Sign in at [render.com](https://render.com) with GitHub (no card needed) and allow access to this repository.
+2. **New → Blueprint**, choose this repository, and enter an admin username and password when asked
+   (`DJANGO_SUPERUSER_USERNAME` / `DJANGO_SUPERUSER_PASSWORD`). The secret key is generated automatically.
+3. The first build takes about 5–10 minutes. The site is then at `https://<service>.onrender.com` and the admin is at `/admin/`.
+
+Limits of the free plan: the service sleeps after 15 minutes without visitors and takes about a minute to wake up. The demo
+database and photos are built into the image, so admin edits are lost on every restart or deploy. Search indexing is
+disabled. Every push to `main` redeploys automatically. This is a demo setup only: production needs PostgreSQL, S3 media
+and the regular deployment outline below.
+
 ## Demo on GitHub Codespaces
 
 The repository includes a dev container (`.devcontainer/`) that runs the full demo in a free GitHub Codespace:
@@ -108,7 +124,7 @@ The repository includes a dev container (`.devcontainer/`) that runs the full de
    `cd backend && .venv/bin/python manage.py createsuperuser`, then open port **8000** at `/admin/`.
 4. To share the demo, open the **Ports** tab and set port 3000 to **Public**; it is private by default.
 
-In the Codespace, Nuxt serves the API and media through its own origin (`API_PROXY_TARGET`), so visitors only need
+In the Codespace, Nuxt serves the API and media through its own origin (`NUXT_API_PROXY_TARGET`), so visitors only need
 port 3000. Logs are written to `/tmp/nuxt.log` and `/tmp/django.log`, and `bash .devcontainer/start.sh` restarts both
 servers. Codespaces stop after about 30 minutes of inactivity and restart when reopened, so this is a demo
 environment, not hosting. Search indexing is disabled there.

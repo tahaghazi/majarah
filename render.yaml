@@ -1,0 +1,16 @@
+# Render Blueprint for the free demo (Dashboard → New → Blueprint → this repo).
+services:
+  - type: web
+    name: majarah
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      # Admin login, entered in the Render dashboard (never committed).
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

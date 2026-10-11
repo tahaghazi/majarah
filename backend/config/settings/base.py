@@ -141,6 +141,9 @@ MEDIA_ROOT = Path(env("DJANGO_MEDIA_ROOT", default=str(BASE_DIR / "media")))
 # Absolute origin used to build public media URLs (e.g. https://api.example.com).
 # Needed because the Nuxt server may reach Django over an internal hostname.
 PUBLIC_MEDIA_BASE_URL = env("PUBLIC_MEDIA_BASE_URL", default="")
+# Let Django serve MEDIA_ROOT itself. Only for the single-container demo image; real
+# deployments serve media from S3 or the web server.
+SERVE_MEDIA = env.bool("DJANGO_SERVE_MEDIA", default=False)
 PRIVATE_MEDIA_ROOT = Path(env("DJANGO_PRIVATE_MEDIA_ROOT", default=str(BASE_DIR / "private_media")))
 
 # The storage backend is swappable without code changes:
