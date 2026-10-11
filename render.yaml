@@ -1,4 +1,4 @@
-# Render Blueprint for the free demo (Dashboard → New → Blueprint → this repo).
+# Render Blueprint for the demo (Dashboard → New → Blueprint). Render requires a payment method on file.
 services:
   - type: web
     name: majarah

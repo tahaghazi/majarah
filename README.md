@@ -97,21 +97,32 @@ python manage.py migrate
 
 ---
 
-## Free demo on Render
+## Public demo on Hugging Face Spaces (free, no card)
 
-`render.yaml` and the root `Dockerfile` deploy the whole demo as one free Render web service. Inside the container,
-gunicorn runs Django on `127.0.0.1:8000` and the Nuxt server listens on Render's port. Nuxt forwards `/api/v1`, `/media`,
-`/admin` and `/static` to Django (`frontend/server/middleware/django-proxy.ts`).
+The root `Dockerfile` builds the whole demo as one container. Inside it, gunicorn runs Django on `127.0.0.1:8000` and the
+Nuxt server forwards `/api/v1`, `/media`, `/admin` and `/static` to Django
+(`frontend/server/middleware/django-proxy.ts`). The seeded demo database and CC0 photos are built into the image.
 
-1. Sign in at [render.com](https://render.com) with GitHub (no card needed) and allow access to this repository.
-2. **New → Blueprint**, choose this repository, and enter an admin username and password when asked
-   (`DJANGO_SUPERUSER_USERNAME` / `DJANGO_SUPERUSER_PASSWORD`). The secret key is generated automatically.
-3. The first build takes about 5–10 minutes. The site is then at `https://<service>.onrender.com` and the admin is at `/admin/`.
+`deploy/huggingface/Dockerfile` is the same build, except that it fetches the code from this private GitHub repository at
+build time. The public Space therefore contains only that one file, not the source.
 
-Limits of the free plan: the service sleeps after 15 minutes without visitors and takes about a minute to wake up. The demo
-database and photos are built into the image, so admin edits are lost on every restart or deploy. Search indexing is
-disabled. Every push to `main` redeploys automatically. This is a demo setup only: production needs PostgreSQL, S3 media
-and the regular deployment outline below.
+1. **GitHub token:** go to GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.
+   Set **Repository access** to *Only select repositories* → `majarah`, and **Permissions** to *Contents: Read-only*.
+2. **Space:** go to [huggingface.co/new-space](https://huggingface.co/new-space). Choose SDK **Docker** → *Blank*, hardware
+   **CPU basic (free)** and visibility **Public**.
+3. **Secrets:** in the Space, open **Settings → Variables and secrets** and add these secrets: `GITHUB_TOKEN` (the token from
+   step 1), plus `DJANGO_SUPERUSER_USERNAME` and `DJANGO_SUPERUSER_PASSWORD` for the admin login.
+4. **Build file:** go to **Files → Add file → Upload files** and upload `deploy/huggingface/Dockerfile`. The build starts
+   and takes about 10 minutes.
+5. **Open it:** the site is at `https://<user>-<space>.hf.space`. Use this direct address for `/admin/`, because the
+   admin can't be framed inside the huggingface.co page.
+
+After pushing to `main`, choose **Settings → Factory rebuild** in the Space to deploy the new code.
+
+Limits: a free Space sleeps after about 48 hours without visitors and wakes on the next visit. Admin edits are lost on each
+restart or rebuild. Search indexing is disabled. This is a demo setup only.
+
+`render.yaml` deploys the same image on Render, but Render requires a payment method on file.
 
 ## Demo on GitHub Codespaces
 
