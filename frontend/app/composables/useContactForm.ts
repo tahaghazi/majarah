@@ -4,9 +4,10 @@
  * but the server remains the source of truth (its field errors are mapped
  * back onto the form). Success is only shown after a real 201 from the API.
  *
- * In static data mode there is no API: submissions go to Netlify Forms (the
- * form is declared to Netlify by <NetlifyFormBlueprint>) and appear under
- * Forms in the Netlify dashboard.
+ * In static data mode there is no API. Submissions go to the form service at
+ * NUXT_PUBLIC_FORM_ENDPOINT (e.g. https://formsubmit.co/ajax/<email>, which
+ * emails each enquiry), or, when that is unset, to Netlify Forms (declared to
+ * Netlify by <NetlifyFormBlueprint>, listed under Forms in the dashboard).
  */
 export const NETLIFY_FORM_NAME = 'enquiry'
 export type FormStatus = 'idle' | 'submitting' | 'success' | 'error'
@@ -68,6 +69,7 @@ export function useContactForm(initial: Partial<ContactValues> = {}) {
   const formError = ref('')
   const token = ref('')
   const isStatic = useStaticData()
+  const formEndpoint = useRuntimeConfig().public.formEndpoint as string
 
   // Once a field has an error, re-check it as the user corrects it.
   watch(
@@ -104,7 +106,7 @@ export function useContactForm(initial: Partial<ContactValues> = {}) {
       return false
     }
     status.value = 'submitting'
-    if (isStatic) return submitToNetlify()
+    if (isStatic) return submitStatic()
     if (!token.value) await loadToken()
 
     const body = new FormData()
@@ -141,15 +143,32 @@ export function useContactForm(initial: Partial<ContactValues> = {}) {
     }
   }
 
-  async function submitToNetlify(): Promise<boolean> {
+  async function submitStatic(): Promise<boolean> {
     const body = new FormData()
-    body.append('form-name', NETLIFY_FORM_NAME)
-    for (const [k, v] of Object.entries(values)) if (v) body.append(k, String(v).trim())
+    const { website, ...fields } = values
+    for (const [k, v] of Object.entries(fields)) if (v) body.append(k, String(v).trim())
     body.append('source_page', route.fullPath.slice(0, 250))
     if (file.value) body.append('attachment', file.value)
+    if (formEndpoint) {
+      // FormSubmit conventions (Formspree ignores them): email subject, table layout, honeypot.
+      body.append('_subject', `${values.kind === 'quote' ? 'Quote request' : 'Website enquiry'}: ${values.name.trim()}`)
+      body.append('_template', 'table')
+      body.append('_honey', website)
+    } else {
+      body.append('form-name', NETLIFY_FORM_NAME)
+      if (website) body.append('website', website)
+    }
     try {
-      const res = await fetch('/', { method: 'POST', body })
+      const res = await fetch(formEndpoint || '/', {
+        method: 'POST',
+        body,
+        headers: formEndpoint ? { Accept: 'application/json' } : undefined,
+      })
       if (!res.ok) throw new Error(String(res.status))
+      if (formEndpoint) {
+        const data = (await res.json().catch(() => ({}))) as { success?: string | boolean }
+        if (data.success === false || data.success === 'false') throw new Error('rejected')
+      }
       status.value = 'success'
       return true
     } catch (err) {

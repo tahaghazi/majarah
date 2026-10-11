@@ -72,5 +72,5 @@ useSchemaOrg([
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
-  <NetlifyFormBlueprint v-if="isStatic" />
+  <NetlifyFormBlueprint v-if="isStatic && !config.public.formEndpoint" />
 </template>

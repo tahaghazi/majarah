@@ -37,6 +37,9 @@ export default defineNuxtConfig({
       // 'static' (default): content comes from the snapshot in public/data, no backend needed.
       // 'api': live Django API at apiBase.
       dataSource,
+      // Static mode: form service URL for enquiries (e.g. https://formsubmit.co/ajax/<email>).
+      // Empty = Netlify Forms.
+      formEndpoint: process.env.NUXT_PUBLIC_FORM_ENDPOINT || '',
       apiBase,
       siteUrl,
     },

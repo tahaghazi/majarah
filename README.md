@@ -112,6 +112,18 @@ sets the build: base `frontend`, command `npm run generate`, publish `dist`, Nod
 *Site configuration → Forms* and enable **form detection**, and redeploy once so Netlify registers the form. Every push to
 `main` redeploys.
 
+**Vercel (current demo: https://majarah-theta.vercel.app):** generate locally, then deploy the output folder.
+
+```bash
+cd frontend
+NUXT_PUBLIC_SITE_URL=https://majarah-theta.vercel.app NUXT_PUBLIC_FORM_ENDPOINT=https://formsubmit.co/ajax/<email> NUXT_PUBLIC_INDEXABLE=false npm run generate
+npx vercel deploy .output/public --prod
+```
+
+Vercel has no form inbox, so `NUXT_PUBLIC_FORM_ENDPOINT` sends each enquiry to a form service. FormSubmit emails it to
+`<email>`; the first submission triggers a one-time activation email. Formspree endpoints work too. Leave the variable
+unset on Netlify to use Netlify Forms.
+
 **Refresh the snapshot** after editing content in Django: with Django running, run
 `cd frontend && node --experimental-strip-types scripts/snapshot-api.ts`, then commit `frontend/data` and
 `frontend/public/media`.
