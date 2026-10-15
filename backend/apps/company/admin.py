@@ -45,7 +45,7 @@ class CompanyProfileAdmin(SingletonAdmin):
         (_("Legal"), {"classes": ("collapse",), "fields": ("commercial_registration", "vat_number")}),
         (_("About the company"), {"fields": ("description", "about", "mission", "vision")}),
         (_("Commitments"), {"fields": ("quality_statement", "safety_statement")}),
-        (_("Contact details"), {"fields": (("phone", "phone_secondary"), "whatsapp", "email")}),
+        (_("Contact details"), {"fields": (("phone", "phone_secondary"), "whatsapp", ("email", "email_secondary"))}),
         (
             _("Location"),
             {

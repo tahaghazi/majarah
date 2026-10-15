@@ -56,6 +56,7 @@ class CompanyProfile(SingletonModel, TimeStampedModel):
         _("WhatsApp number"), max_length=30, blank=True, help_text=_("International format, e.g. +9665XXXXXXXX")
     )
     email = models.EmailField(_("email"), blank=True)
+    email_secondary = models.EmailField(_("secondary email"), blank=True)
     address = models.CharField(_("street address"), max_length=255, blank=True)
     city = models.CharField(_("city"), max_length=100, blank=True)
     region = models.CharField(_("region / province"), max_length=100, blank=True)

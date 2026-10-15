@@ -84,6 +84,11 @@ const explore = computed(() => [
               <BrandIcon name="mail" :size="16" class="shrink-0 text-gold-400" />{{ company.email }}
             </a>
           </li>
+          <li v-if="company?.email_secondary">
+            <a :href="`mailto:${company.email_secondary}`" class="inline-flex items-center gap-3 break-all hover:text-white">
+              <BrandIcon name="mail" :size="16" class="shrink-0 text-gold-400" />{{ company.email_secondary }}
+            </a>
+          </li>
           <li v-if="company?.address || company?.city" class="flex gap-3">
             <BrandIcon name="pin" :size="16" class="mt-1 shrink-0 text-gold-400" />
             <span>{{ [company.address, company.city].filter(Boolean).join(listSep) }}</span>

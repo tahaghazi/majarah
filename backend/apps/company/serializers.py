@@ -54,6 +54,7 @@ class CompanyProfileSerializer(serializers.ModelSerializer):
             "phone_secondary",
             "whatsapp",
             "email",
+            "email_secondary",
             "address",
             "city",
             "region",

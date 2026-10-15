@@ -54,6 +54,9 @@ const hours = computed(() => {
           <dt class="text-sm text-muted">{{ $t('contact.email') }}</dt>
           <dd class="font-display text-lg text-navy-900">
             <a :href="`mailto:${company.email}`" class="break-all hover:text-blue-700">{{ company.email }}</a>
+            <template v-if="company.email_secondary">
+              <br /><a :href="`mailto:${company.email_secondary}`" class="break-all hover:text-blue-700">{{ company.email_secondary }}</a>
+            </template>
           </dd>
         </div>
       </div>

@@ -43,6 +43,7 @@ export interface Company {
   phone_secondary: string
   whatsapp: string
   email: string
+  email_secondary: string
   address: string
   city: string
   region: string
